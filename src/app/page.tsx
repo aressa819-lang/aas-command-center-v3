@@ -1,12 +1,61 @@
+'use client';
+
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { PORTALS } from '@/lib/constants';
+import { UserPlus } from 'lucide-react';
+import { toast } from 'sonner';
+import { PORTALS, ROLES, AREAS } from '@/lib/constants';
+import { Modal } from '@/components/ui/Modal';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
+import { Button } from '@/components/ui/Button';
 
 export default function Home() {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    id: '', nama: '', station: 'CGK', role: 'ADMIN', area: 'ALL', pin: '123456'
+  });
+
+  const handleCreateUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      setIsLoading(true);
+      const res = await fetch('/api/users/setup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData)
+      });
+      const data = await res.json();
+      
+      if (data.success) {
+        toast.success(data.message);
+        setIsModalOpen(false);
+        setFormData({ id: '', nama: '', station: 'CGK', role: 'ADMIN', area: 'ALL', pin: '123456' });
+      } else {
+        toast.error(data.message);
+      }
+    } catch (err) {
+      toast.error('Gagal menghubungi server.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <main className="min-h-screen flex flex-col items-center justify-center p-6 relative overflow-hidden">
       {/* Background glowing effects */}
       <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-[rgba(171,30,37,0.15)] rounded-full blur-[100px] pointer-events-none"></div>
       <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-[rgba(252,174,144,0.1)] rounded-full blur-[100px] pointer-events-none"></div>
+
+      {/* Utility Create User Icon */}
+      <button 
+        onClick={() => setIsModalOpen(true)}
+        className="absolute top-6 right-6 p-3 bg-[var(--color-dark-navy)] border border-[var(--color-slate-blue)] hover:border-[var(--color-peach)] rounded-full text-[var(--color-gray-400)] hover:text-[var(--color-peach)] hover:shadow-[var(--shadow-glow-peach)] transition-all z-20 group"
+        title="Setup User / Tambah Karyawan"
+      >
+        <UserPlus className="w-5 h-5 group-hover:scale-110 transition-transform" />
+      </button>
 
       <div className="z-10 w-full max-w-4xl animate-fade-in text-center">
         <h1 className="text-4xl md:text-5xl font-black mb-4 tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white to-[var(--color-peach)]">
@@ -41,6 +90,60 @@ export default function Home() {
           ))}
         </div>
       </div>
+
+      <Modal 
+        isOpen={isModalOpen} 
+        onClose={() => setIsModalOpen(false)}
+        title="Quick Setup: Buat User Baru"
+      >
+        <form onSubmit={handleCreateUser} className="space-y-4">
+          <Input 
+            label="ID Karyawan (NIK)" 
+            value={formData.id} 
+            onChange={e => setFormData({...formData, id: e.target.value})} 
+            required 
+          />
+          <Input 
+            label="Nama Lengkap" 
+            value={formData.nama} 
+            onChange={e => setFormData({...formData, nama: e.target.value})} 
+            required 
+          />
+          <div className="grid grid-cols-2 gap-4">
+            <Input 
+              label="Station" 
+              value={formData.station} 
+              onChange={e => setFormData({...formData, station: e.target.value.toUpperCase()})} 
+              required 
+            />
+            <Select 
+              label="Role" 
+              value={formData.role} 
+              onChange={e => setFormData({...formData, role: e.target.value})}
+              options={ROLES.map(r => ({ value: r, label: r }))}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <Select 
+              label="Area Tugas" 
+              value={formData.area} 
+              onChange={e => setFormData({...formData, area: e.target.value})}
+              options={AREAS.map(a => ({ value: a, label: a }))}
+            />
+            <Input 
+              label="PIN Akses (Minimal 4 digit)" 
+              type="password"
+              value={formData.pin} 
+              onChange={e => setFormData({...formData, pin: e.target.value})} 
+              required 
+            />
+          </div>
+          <div className="pt-4 border-t border-[var(--color-slate-blue)] flex justify-end gap-2 mt-6">
+            <Button type="button" variant="ghost" onClick={() => setIsModalOpen(false)}>Batal</Button>
+            <Button type="submit" isLoading={isLoading}>BUAT USER</Button>
+          </div>
+        </form>
+      </Modal>
     </main>
   );
 }

@@ -10,8 +10,8 @@ import { Select } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
 import { GlassCard } from '@/components/ui/GlassCard';
 import type { SessionUser } from '@/types';
-import { getToday, AIRLINES, EQUIPMENT_KEYS, EQUIPMENT_LABELS, KOMPONEN_KEYS, KOMPONEN_LABELS } from '@/lib/constants';
-import { generateFlightId } from '@/lib/utils';
+import { AIRLINES, EQUIPMENT_KEYS, EQUIPMENT_LABELS, KOMPONEN_KEYS, KOMPONEN_LABELS } from '@/lib/constants';
+import { getToday, generateFlightId } from '@/lib/utils';
 
 type Tab = 'PRE' | 'POST';
 

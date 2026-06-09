@@ -5,7 +5,8 @@ import { Select } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
 import { GlassCard } from '@/components/ui/GlassCard';
 import type { SessionUser } from '@/types';
-import { getToday, HOURS } from '@/lib/constants';
+import { HOURS, CONTROL_POINTS_DEPUTY } from '@/lib/constants';
+import { getToday } from '@/lib/utils';
 
 export const PreDutyTab: React.FC<{ user: SessionUser }> = ({ user }) => {
   const [tanggal, setTanggal] = useState(getToday());
@@ -13,8 +14,18 @@ export const PreDutyTab: React.FC<{ user: SessionUser }> = ({ user }) => {
   const [jam, setJam] = useState('07:00');
   const [isLoading, setIsLoading] = useState(false);
   const [evidenceFile, setEvidenceFile] = useState<File | null>(null);
+  
+  // State for control point targets
+  const [targetData, setTargetData] = useState<Record<string, number>>({});
 
   const isDeputy = ['DEPUTY', 'ADMIN'].includes(user.role);
+  
+  // Group control points by divisi
+  const groupedPoints = CONTROL_POINTS_DEPUTY.reduce((acc, curr) => {
+    if (!acc[curr.div]) acc[curr.div] = [];
+    acc[curr.div].push(curr);
+    return acc;
+  }, {} as Record<string, typeof CONTROL_POINTS_DEPUTY>);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,7 +44,14 @@ export const PreDutyTab: React.FC<{ user: SessionUser }> = ({ user }) => {
         }
       }
 
-      // Submit data
+      // Format data based on state
+      const formattedData = CONTROL_POINTS_DEPUTY.map(cp => ({
+        divisi: cp.div,
+        point: cp.point,
+        target: targetData[cp.point] || 0,
+        satuan: cp.satuan
+      })).filter(d => d.target > 0); // Only send filled targets to save space
+
       const payload = {
         role: user.role,
         tanggal,
@@ -41,11 +59,7 @@ export const PreDutyTab: React.FC<{ user: SessionUser }> = ({ user }) => {
         station: user.station,
         userId: user.id,
         jam: isDeputy ? jam : undefined,
-        data: [
-          // Dummy data for now
-          { divisi: 'PRODUKSI', point: 'A/C Handling', target: 5, satuan: 'Flight' },
-          { divisi: 'PRODUKSI', point: 'Passasi', target: 5, satuan: 'Flight' }
-        ],
+        data: formattedData,
         evidenceUrl
       };
 
@@ -58,6 +72,7 @@ export const PreDutyTab: React.FC<{ user: SessionUser }> = ({ user }) => {
       const data = await res.json();
       if (data.success) {
         toast.success(data.message);
+        setTargetData({}); // Reset on success
       } else {
         toast.error(data.message);
       }
@@ -71,7 +86,7 @@ export const PreDutyTab: React.FC<{ user: SessionUser }> = ({ user }) => {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <GlassCard className="p-6">
+        <GlassCard className="p-6 md:col-span-1 h-fit sticky top-20">
           <h3 className="section-header">Informasi Pre-Duty</h3>
           <Input 
             type="date" 
@@ -102,8 +117,33 @@ export const PreDutyTab: React.FC<{ user: SessionUser }> = ({ user }) => {
 
         <GlassCard className="p-6 md:col-span-2">
           <h3 className="section-header">Form Pengisian Target</h3>
-          <div className="text-center text-[var(--color-gray-400)] py-12 border-2 border-dashed border-[var(--color-slate-blue)] rounded-xl">
-            Tabel input target dinamis akan dirender di sini berdasarkan Role.
+          
+          <div className="space-y-8">
+            {Object.keys(groupedPoints).map(divisi => (
+              <div key={divisi} className="space-y-2">
+                <h4 className="font-black text-sm tracking-widest text-[var(--color-peach)] uppercase border-b border-[var(--color-slate-blue)] pb-2 mb-4">{divisi}</h4>
+                <div className="grid grid-cols-1 gap-2">
+                  {groupedPoints[divisi].map(cp => (
+                    <div key={cp.point} className="flex items-center justify-between bg-[rgba(26,44,73,0.3)] p-3 rounded-lg hover:bg-[rgba(26,44,73,0.6)] transition-colors">
+                      <div className="flex flex-col">
+                        <span className="font-bold text-sm text-white uppercase tracking-wide">{cp.point}</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="text-xs font-mono text-[var(--color-gray-400)]">{cp.satuan}</span>
+                        <input
+                          type="number"
+                          min="0"
+                          value={targetData[cp.point] || ''}
+                          onChange={(e) => setTargetData({...targetData, [cp.point]: Number(e.target.value)})}
+                          className="w-24 bg-[var(--color-dark-navy)] border border-[var(--color-slate-blue)] focus:border-[var(--color-peach)] rounded-lg px-3 py-2 text-white font-mono text-center outline-none transition-all"
+                          placeholder="0"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         </GlassCard>
       </div>

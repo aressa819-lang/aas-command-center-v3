@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { GlassCard } from '@/components/ui/GlassCard';
 import type { SessionUser } from '@/types';
-import { getToday } from '@/lib/constants';
+import { getToday } from '@/lib/utils';
 
 export const AdminEditTab: React.FC<{ user: SessionUser }> = ({ user }) => {
   const [tanggal, setTanggal] = useState(getToday());

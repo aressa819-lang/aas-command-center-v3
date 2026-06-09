@@ -141,6 +141,30 @@ export const STAFF_PORTALS = {
   },
 } as const;
 
+// Control Points Data based on image provided
+export const CONTROL_POINTS_DEPUTY = [
+  { div: 'PRODUKSI', point: 'PRODUKSI ARRIVAL', satuan: 'Flight' },
+  { div: 'PRODUKSI', point: 'PAX DEPARTURE', satuan: 'Pax' },
+  { div: 'PRODUKSI', point: 'PAX ARRIVAL', satuan: 'Pax' },
+  { div: 'PRODUKSI', point: 'LOAD FACTOR', satuan: '%' },
+  { div: 'PAX HANDLING', point: 'MANPOWER PAX HANDLING', satuan: 'Staff' },
+  { div: 'PAX HANDLING', point: 'TARGET BOOK CABIN', satuan: 'Pax' },
+  { div: 'PAX HANDLING', point: 'TARGET SPEED CHECKIN', satuan: 'Detik' },
+  { div: 'PAX HANDLING', point: 'TARGET PROFILING PAX & BAGGAGE', satuan: 'Pax' },
+  { div: 'PAX HANDLING', point: 'ABILITY', satuan: 'Staff' },
+  { div: 'PAX HANDLING', point: 'TARGET BTU', satuan: 'Koli' },
+  { div: 'PAX HANDLING', point: 'LIMITED RELEASE', satuan: 'Pax' },
+  { div: 'PAX HANDLING', point: 'TARGET WILMA', satuan: 'Flight' },
+  { div: 'PAX HANDLING', point: 'TARGET CLOSING COUNTER', satuan: 'Flight' },
+  { div: 'PAX HANDLING', point: 'TARGET BOARDING DURASI', satuan: 'Flight' },
+  { div: 'PAX HANDLING', point: 'REPORT CASE AHL', satuan: 'Case' },
+  { div: 'PAX HANDLING', point: 'REPORT CASE DPR', satuan: 'Case' },
+  { div: 'BGE HANDLING', point: 'MANPOWER CHECKER', satuan: 'Staff' },
+  { div: 'BGE HANDLING', point: 'MANPOWER PORTER', satuan: 'Staff' },
+  { div: 'BGE HANDLING', point: 'REKONSILE', satuan: 'Flight' },
+  { div: 'BGE HANDLING', point: 'DELIVERY BGE ARR', satuan: 'Flight' }
+];
+
 // Session cookie name
 export const SESSION_COOKIE_NAME = 'aas-session';
 export const SESSION_EXPIRY_HOURS = 12;
